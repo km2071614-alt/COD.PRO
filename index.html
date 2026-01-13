@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>COD PRO | المنصة التعليمية</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root {
+            --primary: #1a237e; --accent: #ff6d00; --bg: #f0f2f5; --white: #ffffff;
+            --text: #1e293b; --border: #e2e8f0; --nav-bg: #ffffff;
+        }
+        body.dark-mode {
+            --primary: #818cf8; --accent: #fbbf24; --bg: #0f172a; --white: #1e293b;
+            --text: #f1f5f9; --border: #334155; --nav-bg: #1e293b;
+        }
+
+        * { 
+            margin: 0; 
+            padding: 0; 
+            box-sizing: border-box; 
+            font-family: 'Cairo', sans-serif; 
+            -webkit-tap-highlight-color: transparent;
+            outline: none;
+        }
+
+        body { background: var(--bg); color: var(--text); transition: 0.3s; padding-bottom: 110px; overflow-x: hidden; }
+
+        #splash-screen {
+            position: fixed; inset: 0; background: #0f172a; z-index: 100000;
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            transition: 0.5s;
+        }
+        .glow-text { font-size: 50px; font-weight: 900; animation: colorShift 2s infinite alternate; text-shadow: 0 0 15px currentColor; }
+        @keyframes colorShift { 0% { color: #818cf8; } 100% { color: #ff6d00; } }
+
+        /* تعديل واجهة تسجيل الدخول لتكون احترافية وزجاجية */
+        #auth-screen {
+            position: fixed; inset: 0; 
+            background: #0f172a;
+            background-image: 
+                radial-gradient(at 0% 0%, rgba(26, 35, 126, 0.5) 0, transparent 50%), 
+                radial-gradient(at 100% 0%, rgba(255, 109, 0, 0.3) 0, transparent 50%);
+            z-index: 20000; display: none; align-items: center; justify-content: center; overflow: hidden;
+        }
+
+        .glass-circle {
+            position: absolute; border-radius: 50%; background: linear-gradient(45deg, var(--primary), var(--accent));
+            filter: blur(60px); opacity: 0.3; z-index: -1; animation: floating 15s infinite alternate;
+        }
+
+        @keyframes floating { from { transform: translate(0, 0) rotate(0deg); } to { transform: translate(100px, 100px) rotate(360deg); } }
+
+        .auth-glass-card {
+            background: rgba(255, 255, 255, 0.05); 
+            backdrop-filter: blur(20px); 
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1); 
+            padding: 40px 25px; 
+            border-radius: 35px;
+            width: 90%; max-width: 420px; text-align: center; 
+            box-shadow: 0 25px 50px rgba(0,0,0,0.5);
+            animation: cardIn 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        @keyframes cardIn { from { opacity: 0; transform: scale(0.8) translateY(30px); } to { opacity: 1; transform: scale(1) translateY(0); } }
+
+        .auth-logo {
+            width: 70px; height: 70px; background: rgba(255,255,255,0.1); border-radius: 22px;
+            display: flex; align-items: center; justify-content: center;
+            margin: 0 auto 20px; border: 1px solid rgba(255,255,255,0.2);
+            transform: rotate(-5deg); transition: 0.3s;
+        }
+        .auth-logo:hover { transform: rotate(0deg) scale(1.1); }
+
+        .input-group { position: relative; margin-bottom: 15px; text-align: right; }
+        .input-group i { position: absolute; right: 15px; top: 18px; color: rgba(255,255,255,0.5); }
+
+        .input-glass {
+            width: 100%; padding: 15px 45px 15px 15px;
+            background: rgba(255,255,255,0.05) !important; 
+            border: 1px solid rgba(255,255,255,0.1) !important;
+            border-radius: 15px; color: white !important; font-size: 15px;
+            transition: 0.3s;
+        }
+        .input-glass:focus { 
+            border-color: var(--accent) !important; 
+            background: rgba(255,255,255,0.1) !important;
+            box-shadow: 0 0 15px rgba(255, 109, 0, 0.2);
+        }
+
+        .btn-auth {
+            height: 55px; width: 100%; background: linear-gradient(45deg, #ff6d00, #ff9100);
+            color: white; border: none; border-radius: 15px; cursor: pointer;
+            font-weight: 700; font-size: 17px; margin-top: 15px;
+            box-shadow: 0 10px 20px rgba(255, 109, 0, 0.3);
+            display: flex; align-items: center; justify-content: center; gap: 10px;
+            transition: 0.3s;
+        }
+        .btn-auth:active { transform: scale(0.98); }
+
+        /* بقية التنسيقات الأصلية بدون تغيير */
+        header { height: 70px; background: var(--white); display: flex; align-items: center; justify-content: space-between; padding: 0 20px; position: sticky; top: 0; z-index: 1000; border-bottom: 1px solid var(--border); }
+        .header-brand { font-weight: 900; font-size: 20px; color: var(--primary); display: flex; align-items: center; gap: 8px; }
+        .page { display: none; padding: 20px; animation: fadeIn 0.4s ease; }
+        .page.active { display: block; }
+        .card { background: var(--white); padding: 20px; border-radius: 20px; border: 1px solid var(--border); margin-bottom: 15px; position: relative; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1); }
+        .btn-glow { padding: 14px; background: linear-gradient(45deg, var(--primary), #3949ab); color: white; border: none; border-radius: 15px; cursor: pointer; font-weight: 700; width: 100%; display: flex; align-items: center; justify-content: center; gap: 8px; }
+        .input-st { width: 100%; padding: 12px 15px; border-radius: 12px; border: 1px solid var(--border); background: var(--bg); color: var(--text); outline: none; }
+        .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; background: var(--nav-bg); height: 75px; display: none; justify-content: space-around; align-items: center; border-top: 1px solid var(--border); z-index: 1000; }
+        .nav-item { display: flex; flex-direction: column; align-items: center; color: #94a3b8; font-size: 10px; font-weight: bold; cursor: pointer; flex: 1; transition: 0.3s; }
+        .nav-item.active { color: var(--primary); }
+        #editor-frame { width: 100%; height: 400px; border: 2px solid var(--border); border-radius: 15px; overflow: hidden; display: flex; flex-direction: column; }
+        #code-area { flex: 1; background: #1e1e1e; color: #fff; padding: 15px; border: none; font-family: monospace; resize: none; direction: ltr; outline: none; }
+        #preview-area { flex: 1; background: white; border-top: 2px solid var(--border); }
+        .modal { position: fixed; inset: 0; background: rgba(0,0,0,0.7); z-index: 50000; display: none; align-items: center; justify-content: center; padding: 20px; backdrop-filter: blur(5px); }
+        .modal-content { background: var(--white); padding: 25px; border-radius: 25px; width: 100%; max-width: 400px; text-align: center; }
+        .video-overlay { position: fixed; inset: 0; background: #000; z-index: 10000; display: none; flex-direction: column; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* توقيع كريم محمد في كل الصفحات */
+        .footer-signature {
+            text-align: center;
+            font-size: 11px;
+            color: var(--text);
+            opacity: 0.5;
+            padding: 10px 0;
+            width: 100%;
+            position: fixed;
+            bottom: 75px; /* فوق شريط التنقل */
+            left: 0;
+            z-index: 999;
+            pointer-events: none;
+        }
+
+        /* تنسيقات إضافية للبروفايل */
+        .img-wrapper { position: relative; width: 100px; height: 100px; margin: 0 auto 15px; }
+        .img-wrapper input { display: none; }
+        .change-img-btn { position: absolute; bottom: 0; right: 0; background: var(--accent); color: white; width: 30px; height: 30px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 14px; cursor: pointer; border: 2px solid var(--white); }
+        .cert-item { display: flex; align-items: center; gap: 10px; padding: 10px; border-bottom: 1px solid var(--border); text-align: right; }
+        .cert-item i { color: gold; font-size: 20px; }
+    </style>
+</head>
+<body>
+    <div id="splash-screen">
+        <div class="glow-text">COD PRO</div>
+        <div style="color:white; margin-top:10px; font-weight:600; text-align:center;">
+            ابدأ يا مبرمجي... 🚀<br>
+            <span style="font-size: 14px; opacity: 0.8; font-weight: 400;">كريم محمد حسن قورة</span>
+        </div>
+    </div>
+
+    <div id="auth-screen">
+        <div class="glass-circle" style="width: 300px; height: 300px; top: -100px; right: -50px;"></div>
+        <div class="glass-circle" style="width: 200px; height: 200px; bottom: -50px; left: -50px; animation-delay: -2s;"></div>
+        
+        <div class="auth-glass-card">
+            <div class="auth-logo">
+                <i class="fas fa-code" style="font-size: 35px; color: var(--accent);"></i>
+            </div>
+            <h1 style="color:white; margin-bottom:5px; font-weight:900; letter-spacing: 1px;">تسجيل الدخول</h1>
+            <p style="color:rgba(255,255,255,0.6); margin-bottom:30px; font-size:13px;">سجل بريدك الإلكتروني للحصول على الـ ID والشهادات</p>
+            
+            <div class="input-group">
+                <i class="fas fa-user"></i>
+                <input type="text" id="login-name" class="input-glass" placeholder="الاسم الكامل">
+            </div>
+
+            <div class="input-group">
+                <i class="fas fa-envelope"></i>
+                <input type="email" id="login-email" class="input-glass" placeholder="البريد الإلكتروني">
+            </div>
+            
+            <button class="btn-auth" onclick="register()">
+                <span>انضم الآن</span>
+                <i class="fas fa-paper-plane"></i>
+            </button>
+            
+            <div style="margin-top: 25px; color: rgba(255,255,255,0.3); font-size: 11px;">
+                نحن نهتم بخصوصيتك، بياناتك في أمان 🔒
+            </div>
+        </div>
+    </div>
+
+    <div id="app-content" style="display:none;">
+        <header>
+            <div class="header-brand"><i class="fas fa-rocket"></i><span>COD PRO</span></div>
+            <div style="display:flex; gap:18px; align-items:center;">
+                <i class="fas fa-moon" id="theme-icon" onclick="toggleTheme()" style="font-size:20px; cursor:pointer;"></i>
+                <i class="fas fa-circle-user" onclick="tab(null, 'p-page')" style="font-size:26px; color:var(--primary); cursor:pointer;"></i>
+            </div>
+        </header>
+
+        <div id="h-page" class="page active">
+            <div class="card" style="background: var(--primary); color: white; border: none;">
+                <div style="position:relative; z-index: 2;">
+                    <p style="opacity:0.8;">مرحباً بك مجدداً،</p>
+                    <h2 id="u-name-display">...</h2>
+                    <div style="display:flex; align-items:center; gap:8px; background:rgba(255,255,255,0.1); padding:5px 12px; border-radius:20px; width:fit-content; margin-top:10px;">
+                        <i class="fas fa-bolt" style="color:var(--accent);"></i>
+                        <span id="xp-display">0 XP</span>
+                    </div>
+                </div>
+                <i class="fas fa-graduation-cap" style="position:absolute; left:-10px; bottom:-10px; font-size:80px; opacity:0.1;"></i>
+            </div>
+            <h3>الدروس التعليمية</h3>
+            <div id="lesson-grid"></div>
+        </div>
+
+        <div id="e-page" class="page">
+            <h3>المحرر الذكي</h3>
+            <div id="editor-frame">
+                <textarea id="code-area" oninput="updatePreview()" placeholder="اكتب HTML هنا..."></textarea>
+                <iframe id="preview-area"></iframe>
+            </div>
+        </div>
+
+        <div id="q-page" class="page">
+            <h3>الاختبارات</h3>
+            <div id="quiz-grid"></div>
+        </div>
+
+        <div id="f-page" class="page">
+            <h3>المنتدى</h3>
+            <div class="card">
+                <textarea id="post-input" class="input-st" style="height:70px;" placeholder="اسأل زملائك..."></textarea>
+                <button class="btn-glow" onclick="addPost()">نشر</button>
+            </div>
+            <div id="posts-list"></div>
+        </div>
+
+        <div id="p-page" class="page">
+            <div class="card" style="text-align: center;">
+                <div class="img-wrapper">
+                    <img id="profile-img" src="https://api.dicebear.com/7.x/avataaars/svg?seed=Felix" style="width:100px; height:100px; border-radius:50%; border:3px solid var(--primary); object-fit: cover;">
+                    <label for="img-upload" class="change-img-btn"><i class="fas fa-camera"></i></label>
+                    <input type="file" id="img-upload" accept="image/*" onchange="updateProfilePhoto(this)">
+                </div>
+                <h2 id="profile-name">...</h2>
+                <p style="color:var(--accent); font-weight:bold;">طالب في COD PRO</p>
+                <p id="profile-email" style="font-size:12px; opacity:0.7; margin-top:5px;"></p>
+            </div>
+            
+            <div class="card">
+                <h3 style="margin-bottom: 10px;"><i class="fas fa-award" style="color:var(--accent); margin-left: 5px;"></i> شهاداتي</h3>
+                <div id="cert-list">
+                    <p style="font-size: 13px; opacity: 0.6; text-align: center;">لا توجد شهادات مرسلة حالياً</p>
+                </div>
+            </div>
+
+            <button class="btn-glow" style="background:#ef4444;" onclick="logout()">تسجيل خروج</button>
+        </div>
+
+        <div class="footer-signature">كريم محمد حسن قورة</div>
+
+        <nav class="bottom-nav" id="bot-nav">
+            <div class="nav-item active" onclick="tab(this, 'h-page')"><i class="fas fa-house"></i><span>الرئيسية</span></div>
+            <div class="nav-item" onclick="tab(this, 'e-page')"><i class="fas fa-code"></i><span>المحرر</span></div>
+            <div class="nav-item" onclick="tab(this, 'q-page')"><i class="fas fa-brain"></i><span>اختبارات</span></div>
+            <div class="nav-item" onclick="tab(this, 'f-page')"><i class="fas fa-users"></i><span>المنتدى</span></div>
+        </nav>
+    </div>
+
+    <div id="custom-modal" class="modal">
+        <div class="modal-content">
+            <i class="fas fa-lock" style="font-size:40px; color:var(--accent);"></i>
+            <h3 style="margin:15px 0;">تفعيل الدرس</h3>
+            <p id="modal-desc" style="font-size:14px; margin-bottom:15px;"></p>
+            <input type="text" id="activation-code" class="input-st" placeholder="أدخل كود التفعيل">
+            <div style="display:flex; gap:10px; margin-top:15px;">
+                <button class="btn-glow" id="modal-confirm-btn">تأكيد</button>
+                <button class="btn-glow" style="background:#94a3b8;" onclick="closeModal()">إلغاء</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="v-overlay" class="video-overlay">
+        <div style="padding:15px; color:white; display:flex; justify-content:space-between; align-items:center;">
+            <span id="v-title">...</span>
+            <i class="fas fa-times" onclick="closeVideo()" style="font-size:25px; cursor:pointer;"></i>
+        </div>
+        <video id="main-player" controls style="width:100%; margin:auto;"></video>
+    </div>
+
+    <script>
+        const API_URL = "https://696684b1f6de16bde44da492.mockapi.io/Html/lessons";
+        // إضافة مصفوفة الشهادات للحالة
+        let state = { user: "", email: "", xp: 0, theme: 'light', photo: "", unlocked: [], posts: [], certs: [] };
+
+        window.addEventListener('load', () => {
+            setTimeout(() => {
+                const splash = document.getElementById('splash-screen');
+                splash.style.opacity = '0';
+                setTimeout(() => {
+                    splash.style.display = 'none';
+                    checkLogin();
+                }, 500);
+            }, 2500);
+        });
+
+        function checkLogin() {
+            const saved = localStorage.getItem('codpro_data');
+            if(saved) {
+                state = JSON.parse(saved);
+                showApp();
+            } else {
+                document.getElementById('auth-screen').style.display = 'flex';
+            }
+        }
+
+        function register() {
+            const n = document.getElementById('login-name').value.trim();
+            const e = document.getElementById('login-email').value.trim();
+            
+            if(n.length < 3) return alert("الاسم قصير جداً");
+            if(!e.includes("@")) return alert("يرجى إدخال بريد إلكتروني صحيح لإرسال الـ ID");
+            
+            state.user = n;
+            state.email = e;
+            localStorage.setItem('codpro_data', JSON.stringify(state));
+            showApp();
+        }
+
+        function showApp() {
+            document.getElementById('auth-screen').style.display = 'none';
+            document.getElementById('app-content').style.display = 'block';
+            document.getElementById('bot-nav').style.display = 'flex';
+            document.getElementById('u-name-display').innerText = state.user;
+            document.getElementById('profile-name').innerText = state.user;
+            document.getElementById('profile-email').innerText = state.email || "";
+            document.getElementById('xp-display').innerText = (state.xp || 0) + " XP";
+            if(state.photo) document.getElementById('profile-img').src = state.photo;
+            renderLessons(); 
+            renderPosts();
+            renderCerts();
+        }
+
+        // دالة تحديث الصورة
+        function updateProfilePhoto(input) {
+            if (input.files && input.files[0]) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    state.photo = e.target.result;
+                    document.getElementById('profile-img').src = state.photo;
+                    localStorage.setItem('codpro_data', JSON.stringify(state));
+                }
+                reader.readAsDataURL(input.files[0]);
+            }
+        }
+
+        // دالة عرض الشهادات
+        function renderCerts() {
+            const list = document.getElementById('cert-list');
+            if(!state.certs || state.certs.length === 0) return;
+            list.innerHTML = state.certs.map(c => `
+                <div class="cert-item">
+                    <i class="fas fa-file-signature"></i>
+                    <div>
+                        <div style="font-weight:bold; font-size:14px;">${c.name}</div>
+                        <div style="font-size:11px; opacity:0.7;">بتاريخ: ${c.date}</div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function tab(el, id) {
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            document.getElementById(id).classList.add('active');
+            if(el) {
+                document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+                el.classList.add('active');
+            }
+        }
+
+        async function renderLessons() {
+            const grid = document.getElementById('lesson-grid');
+            grid.innerHTML = "<p style='text-align:center'>جاري تحميل الدروس...</p>";
+            try {
+                const res = await fetch(API_URL);
+                const lessons = await res.json();
+                grid.innerHTML = "";
+                lessons.forEach(l => {
+                    const isPaid = l.type === 'paid' || l.type === 'مدفوع';
+                    grid.innerHTML += `
+                        <div class="card" style="display:flex; justify-content:space-between; align-items:center;">
+                            <div>
+                                <i class="fas fa-play-circle" style="color:var(--primary); margin-left:8px;"></i>
+                                <b>${l.title}</b><br>
+                                <small style="color:${isPaid ? '#ef4444' : '#10b981'}; margin-right:25px;">
+                                    <i class="fas ${isPaid ? 'fa-lock' : 'fa-unlock'}" style="font-size:10px;"></i>
+                                    ${isPaid ? 'محتوى مدفوع' : 'محتوى مجاني'}
+                                </small>
+                            </div>
+                            <button class="btn-glow" style="width:100px; padding:8px;" onclick="checkAccess('${l.id}', '${l.type}', '${l.video}', '${l.title}')">
+                                <span>مشاهدة</span>
+                                <i class="fas fa-chevron-left" style="font-size:10px; margin-right:5px;"></i>
+                            </button>
+                        </div>`;
+                });
+            } catch (error) {
+                grid.innerHTML = "<p style='color:red'>فشل في جلب الدروس</p>";
+            }
+        }
+
+        function checkAccess(id, type, video, title) {
+            const isPaid = type === 'paid' || type === 'مدفوع';
+            if(isPaid && !state.unlocked.includes(id)) {
+                document.getElementById('modal-desc').innerText = "هذا المحتوى مدفوع، تواصل مع الإدارة للحصول على الكود: 01558179388";
+                document.getElementById('custom-modal').style.display = 'flex';
+                document.getElementById('modal-confirm-btn').onclick = () => {
+                    const code = document.getElementById('activation-code').value;
+                    if(code === localStorage.getItem('codpro_master_key')) {
+                        state.unlocked.push(id);
+                        localStorage.setItem('codpro_data', JSON.stringify(state));
+                        closeModal(); 
+                        playVideo(video, title);
+                    } else alert("كود تفعيل خاطئ");
+                };
+            } else playVideo(video, title);
+        }
+
+        function playVideo(videoUrl, title) {
+            const overlay = document.getElementById('v-overlay');
+            const player = document.getElementById('main-player');
+            const titleDisplay = document.getElementById('v-title');
+            titleDisplay.innerText = title;
+            overlay.style.display = 'flex';
+            if (videoUrl.includes('youtube.com') || videoUrl.includes('youtu.be')) {
+                let videoId = videoUrl.split('v=')[1] || videoUrl.split('/').pop();
+                if(videoId.includes('&')) videoId = videoId.split('&')[0];
+                player.outerHTML = `<iframe id="main-player" src="https://www.youtube.com/embed/${videoId}?autoplay=1" style="width:100%; height:300px; border:none; margin:auto;" allow="autoplay; encrypted-media" allowfullscreen></iframe>`;
+            } else {
+                if(document.getElementById('main-player').tagName === 'IFRAME') {
+                    document.getElementById('main-player').outerHTML = `<video id="main-player" controls style="width:100%; margin:auto;"></video>`;
+                }
+                const videoPlayer = document.getElementById('main-player');
+                videoPlayer.src = videoUrl;
+                videoPlayer.play();
+            }
+        }
+
+        function closeModal() { document.getElementById('custom-modal').style.display = 'none'; }
+        function closeVideo() { 
+            const player = document.getElementById('main-player');
+            if(player.tagName === 'VIDEO') player.pause(); else player.src = "";
+            document.getElementById('v-overlay').style.display='none'; 
+        }
+        function updatePreview() {
+            const code = document.getElementById('code-area').value;
+            const preview = document.getElementById('preview-area').contentWindow.document;
+            preview.open(); preview.write(code); preview.close();
+        }
+        function addPost() {
+            const t = document.getElementById('post-input').value;
+            if(!t) return;
+            state.posts.unshift({ name: state.user, text: t });
+            localStorage.setItem('codpro_data', JSON.stringify(state));
+            renderPosts();
+            document.getElementById('post-input').value = "";
+        }
+        function renderPosts() {
+            document.getElementById('posts-list').innerHTML = (state.posts || []).map(p => `
+                <div class="card"><b>${p.name}</b><p>${p.text}</p></div>
+            `).join('');
+        }
+        function toggleTheme() {
+            document.body.classList.toggle('dark-mode');
+            state.theme = document.body.classList.contains('dark-mode') ? 'dark' : 'light';
+            localStorage.setItem('codpro_data', JSON.stringify(state));
+        }
+        function logout() { localStorage.removeItem('codpro_data'); location.reload(); }
+    </script>
+</body>
+</html>
