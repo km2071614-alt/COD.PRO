@@ -4,6 +4,9 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>COD PRO | المنصة التعليمية</title>
+    <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/@emailjs/browser@3/dist/email.min.js"></script>
+    <script type="text/javascript"> (function(){ emailjs.init("CjZniQ97Wl_LNMGWc"); })(); </script>
+    
     <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     
@@ -36,7 +39,6 @@
         .glow-text { font-size: 50px; font-weight: 900; animation: colorShift 2s infinite alternate; text-shadow: 0 0 15px currentColor; }
         @keyframes colorShift { 0% { color: #818cf8; } 100% { color: #ff6d00; } }
 
-        /* تعديل واجهة تسجيل الدخول لتكون احترافية وزجاجية */
         #auth-screen {
             position: fixed; inset: 0; 
             background: #0f172a;
@@ -101,7 +103,6 @@
         }
         .btn-auth:active { transform: scale(0.98); }
 
-        /* بقية التنسيقات الأصلية بدون تغيير */
         header { height: 70px; background: var(--white); display: flex; align-items: center; justify-content: space-between; padding: 0 20px; position: sticky; top: 0; z-index: 1000; border-bottom: 1px solid var(--border); }
         .header-brand { font-weight: 900; font-size: 20px; color: var(--primary); display: flex; align-items: center; gap: 8px; }
         .page { display: none; padding: 20px; animation: fadeIn 0.4s ease; }
@@ -120,7 +121,6 @@
         .video-overlay { position: fixed; inset: 0; background: #000; z-index: 10000; display: none; flex-direction: column; }
         @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
 
-        /* توقيع كريم محمد في كل الصفحات */
         .footer-signature {
             text-align: center;
             font-size: 11px;
@@ -129,13 +129,12 @@
             padding: 10px 0;
             width: 100%;
             position: fixed;
-            bottom: 75px; /* فوق شريط التنقل */
+            bottom: 75px; 
             left: 0;
             z-index: 999;
             pointer-events: none;
         }
 
-        /* تنسيقات إضافية للبروفايل */
         .img-wrapper { position: relative; width: 100px; height: 100px; margin: 0 auto 15px; }
         .img-wrapper input { display: none; }
         .change-img-btn { position: absolute; bottom: 0; right: 0; background: var(--accent); color: white; width: 30px; height: 30px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 14px; cursor: pointer; border: 2px solid var(--white); }
@@ -173,7 +172,7 @@
                 <input type="email" id="login-email" class="input-glass" placeholder="البريد الإلكتروني">
             </div>
             
-            <button class="btn-auth" onclick="register()">
+            <button class="btn-auth" id="reg-btn" onclick="register()">
                 <span>انضم الآن</span>
                 <i class="fas fa-paper-plane"></i>
             </button>
@@ -241,12 +240,16 @@
                 <h2 id="profile-name">...</h2>
                 <p style="color:var(--accent); font-weight:bold;">طالب في COD PRO</p>
                 <p id="profile-email" style="font-size:12px; opacity:0.7; margin-top:5px;"></p>
+                <div style="margin-top:15px; background:var(--bg); padding:10px; border-radius:10px; border:1px dashed var(--primary);">
+                    <small>الرقم التعريفي الخاص بك (ID):</small>
+                    <div id="profile-id-display" style="font-weight:900; color:var(--primary); font-size:18px;">---</div>
+                </div>
             </div>
             
             <div class="card">
                 <h3 style="margin-bottom: 10px;"><i class="fas fa-award" style="color:var(--accent); margin-left: 5px;"></i> شهاداتي</h3>
                 <div id="cert-list">
-                    <p style="font-size: 13px; opacity: 0.6; text-align: center;">لا توجد شهادات مرسلة حالياً</p>
+                    <p style="font-size: 13px; opacity: 0.6; text-align: center;">جاري البحث عن شهاداتك...</p>
                 </div>
             </div>
 
@@ -281,13 +284,20 @@
             <span id="v-title">...</span>
             <i class="fas fa-times" onclick="closeVideo()" style="font-size:25px; cursor:pointer;"></i>
         </div>
-        <video id="main-player" controls style="width:100%; margin:auto;"></video>
+        <div id="video-container" style="flex:1; display:flex; align-items:center;">
+             <iframe id="main-player" style="width:100%; height:300px; border:none;" allow="autoplay; encrypted-media" allowfullscreen></iframe>
+        </div>
     </div>
 
     <script>
-        const API_URL = "https://696684b1f6de16bde44da492.mockapi.io/Html/lessons";
-        // إضافة مصفوفة الشهادات للحالة
-        let state = { user: "", email: "", xp: 0, theme: 'light', photo: "", unlocked: [], posts: [], certs: [] };
+        // قواعد البيانات (MockAPI)
+        const BASE_API = "https://696684b1f6de16bde44da492.mockapi.io/Html";
+        const API_URL = `${BASE_API}/lessons`;
+        const POSTS_API = `${BASE_API}/posts`;
+        const QUIZ_API = `${BASE_API}/quizzes`;
+        const CERTS_API = `${BASE_API}/certs`;
+
+        let state = { user: "", email: "", xp: 0, theme: 'light', photo: "", id: "", unlocked: [], posts: [], certs: [] };
 
         window.addEventListener('load', () => {
             setTimeout(() => {
@@ -313,14 +323,26 @@
         function register() {
             const n = document.getElementById('login-name').value.trim();
             const e = document.getElementById('login-email').value.trim();
-            
-            if(n.length < 3) return alert("الاسم قصير جداً");
-            if(!e.includes("@")) return alert("يرجى إدخال بريد إلكتروني صحيح لإرسال الـ ID");
-            
-            state.user = n;
-            state.email = e;
-            localStorage.setItem('codpro_data', JSON.stringify(state));
-            showApp();
+            const btn = document.getElementById('reg-btn');
+            if(n.length < 3 || !e.includes("@")) return alert("بيانات غير صحيحة");
+            btn.disabled = true; btn.innerHTML = "جاري الحفظ...";
+
+            // نظام العداد المتزايد للـ ID
+            let lastID = localStorage.getItem('my_counter') || 134; 
+            let nextID = parseInt(lastID) + 1; 
+            let fullID = "Cod.pro-" + nextID;
+
+            emailjs.send("service_3tdm3d9", "template_owh0d4p", {
+                user_name: n, user_email: e, student_id: fullID 
+            }).then(() => {
+                localStorage.setItem('my_counter', nextID); 
+                state.user = n; state.email = e; state.id = fullID;
+                localStorage.setItem('codpro_data', JSON.stringify(state));
+                alert("تم! الـ ID هو: " + fullID);
+                showApp();
+            }).catch(() => {
+                alert("حدث خطأ في الشبكة"); btn.disabled = false; btn.innerHTML = "انضم الآن";
+            });
         }
 
         function showApp() {
@@ -330,48 +352,74 @@
             document.getElementById('u-name-display').innerText = state.user;
             document.getElementById('profile-name').innerText = state.user;
             document.getElementById('profile-email').innerText = state.email || "";
+            document.getElementById('profile-id-display').innerText = state.id || "غير مسجل";
             document.getElementById('xp-display').innerText = (state.xp || 0) + " XP";
             if(state.photo) document.getElementById('profile-img').src = state.photo;
-            renderLessons(); 
-            renderPosts();
-            renderCerts();
+            renderLessons(); renderPosts(); renderCerts(); renderQuizzes();
         }
 
-        // دالة تحديث الصورة
-        function updateProfilePhoto(input) {
-            if (input.files && input.files[0]) {
-                const reader = new FileReader();
-                reader.onload = function(e) {
-                    state.photo = e.target.result;
-                    document.getElementById('profile-img').src = state.photo;
-                    localStorage.setItem('codpro_data', JSON.stringify(state));
-                }
-                reader.readAsDataURL(input.files[0]);
-            }
-        }
-
-        // دالة عرض الشهادات
-        function renderCerts() {
+        // جلب الشهادات المرتبطة بالـ ID فقط
+        async function renderCerts() {
             const list = document.getElementById('cert-list');
-            if(!state.certs || state.certs.length === 0) return;
-            list.innerHTML = state.certs.map(c => `
-                <div class="cert-item">
-                    <i class="fas fa-file-signature"></i>
-                    <div>
-                        <div style="font-weight:bold; font-size:14px;">${c.name}</div>
-                        <div style="font-size:11px; opacity:0.7;">بتاريخ: ${c.date}</div>
+            try {
+                const res = await fetch(CERTS_API);
+                const allCerts = await res.json();
+                const myCerts = allCerts.filter(c => c.studentID === state.id);
+                if(myCerts.length === 0) {
+                    list.innerHTML = "<p style='font-size: 13px; opacity: 0.6; text-align: center;'>لا توجد شهادات مرسلة لك حالياً</p>";
+                    return;
+                }
+                list.innerHTML = myCerts.map(c => `
+                    <div class="cert-item">
+                        <i class="fas fa-award"></i>
+                        <div>
+                            <div style="font-weight:bold; font-size:14px;">${c.course}</div>
+                            <div style="font-size:11px; opacity:0.7;">بتاريخ: ${c.date}</div>
+                        </div>
                     </div>
-                </div>
-            `).join('');
+                `).join('');
+            } catch(e) { list.innerHTML = "خطأ في تحميل الشهادات"; }
         }
 
-        function tab(el, id) {
-            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
-            document.getElementById(id).classList.add('active');
-            if(el) {
-                document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
-                el.classList.add('active');
-            }
+        // جلب الاختبارات
+        async function renderQuizzes() {
+            const grid = document.getElementById('quiz-grid');
+            try {
+                const res = await fetch(QUIZ_API);
+                const quizzes = await res.json();
+                grid.innerHTML = quizzes.map(q => `
+                    <div class="card">
+                        <p><b>السؤال:</b> ${q.q}</p>
+                        <input type="text" class="input-st" placeholder="إجابتك هنا..." style="margin-top:10px;">
+                        <button class="btn-glow" style="margin-top:10px; padding:8px;">إرسال الإجابة</button>
+                    </div>
+                `).join('');
+            } catch(e) { grid.innerHTML = "لا توجد اختبارات متاحة"; }
+        }
+
+        // المنتدى (Post API)
+        async function addPost() {
+            const t = document.getElementById('post-input').value;
+            if(!t) return;
+            try {
+                await fetch(POSTS_API, {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({ name: state.user, text: t })
+                });
+                document.getElementById('post-input').value = "";
+                renderPosts();
+            } catch(e) { alert("خطأ في النشر"); }
+        }
+
+        async function renderPosts() {
+            try {
+                const res = await fetch(POSTS_API);
+                const posts = await res.json();
+                document.getElementById('posts-list').innerHTML = posts.reverse().map(p => `
+                    <div class="card"><b>${p.name}</b><p>${p.text}</p></div>
+                `).join('');
+            } catch(e) { }
         }
 
         async function renderLessons() {
@@ -399,9 +447,7 @@
                             </button>
                         </div>`;
                 });
-            } catch (error) {
-                grid.innerHTML = "<p style='color:red'>فشل في جلب الدروس</p>";
-            }
+            } catch (error) { grid.innerHTML = "<p style='color:red'>فشل في جلب الدروس</p>"; }
         }
 
         function checkAccess(id, type, video, title) {
@@ -414,61 +460,69 @@
                     if(code === localStorage.getItem('codpro_master_key')) {
                         state.unlocked.push(id);
                         localStorage.setItem('codpro_data', JSON.stringify(state));
-                        closeModal(); 
-                        playVideo(video, title);
+                        closeModal(); playVideo(video, title);
                     } else alert("كود تفعيل خاطئ");
                 };
             } else playVideo(video, title);
         }
 
+        // وظيفة التشغيل النهائية (حل مشكلة Error 150/153)
         function playVideo(videoUrl, title) {
             const overlay = document.getElementById('v-overlay');
             const player = document.getElementById('main-player');
             const titleDisplay = document.getElementById('v-title');
+            
             titleDisplay.innerText = title;
             overlay.style.display = 'flex';
-            if (videoUrl.includes('youtube.com') || videoUrl.includes('youtu.be')) {
-                let videoId = videoUrl.split('v=')[1] || videoUrl.split('/').pop();
-                if(videoId.includes('&')) videoId = videoId.split('&')[0];
-                player.outerHTML = `<iframe id="main-player" src="https://www.youtube.com/embed/${videoId}?autoplay=1" style="width:100%; height:300px; border:none; margin:auto;" allow="autoplay; encrypted-media" allowfullscreen></iframe>`;
+
+            let videoId = "";
+            if (videoUrl.includes('v=')) {
+                videoId = videoUrl.split('v=')[1].split('&')[0];
+            } else if (videoUrl.includes('youtu.be/')) {
+                videoId = videoUrl.split('youtu.be/')[1].split('?')[0];
             } else {
-                if(document.getElementById('main-player').tagName === 'IFRAME') {
-                    document.getElementById('main-player').outerHTML = `<video id="main-player" controls style="width:100%; margin:auto;"></video>`;
-                }
-                const videoPlayer = document.getElementById('main-player');
-                videoPlayer.src = videoUrl;
-                videoPlayer.play();
+                videoId = videoUrl.split('/').pop();
             }
+
+            // معامل origin=https://www.youtube.com هو الحل السحري لتخطي الخطأ
+            player.src = `https://www.youtube.com/embed/${videoId}?autoplay=1&rel=0&showinfo=0&origin=https://www.youtube.com`;
         }
 
         function closeModal() { document.getElementById('custom-modal').style.display = 'none'; }
+        
         function closeVideo() { 
-            const player = document.getElementById('main-player');
-            if(player.tagName === 'VIDEO') player.pause(); else player.src = "";
+            document.getElementById('main-player').src = ""; 
             document.getElementById('v-overlay').style.display='none'; 
         }
+
         function updatePreview() {
             const code = document.getElementById('code-area').value;
             const preview = document.getElementById('preview-area').contentWindow.document;
             preview.open(); preview.write(code); preview.close();
         }
-        function addPost() {
-            const t = document.getElementById('post-input').value;
-            if(!t) return;
-            state.posts.unshift({ name: state.user, text: t });
-            localStorage.setItem('codpro_data', JSON.stringify(state));
-            renderPosts();
-            document.getElementById('post-input').value = "";
-        }
-        function renderPosts() {
-            document.getElementById('posts-list').innerHTML = (state.posts || []).map(p => `
-                <div class="card"><b>${p.name}</b><p>${p.text}</p></div>
-            `).join('');
-        }
         function toggleTheme() {
             document.body.classList.toggle('dark-mode');
             state.theme = document.body.classList.contains('dark-mode') ? 'dark' : 'light';
             localStorage.setItem('codpro_data', JSON.stringify(state));
+        }
+        function updateProfilePhoto(input) {
+            if (input.files && input.files[0]) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    state.photo = e.target.result;
+                    document.getElementById('profile-img').src = state.photo;
+                    localStorage.setItem('codpro_data', JSON.stringify(state));
+                }
+                reader.readAsDataURL(input.files[0]);
+            }
+        }
+        function tab(el, id) {
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            document.getElementById(id).classList.add('active');
+            if(el) {
+                document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+                el.classList.add('active');
+            }
         }
         function logout() { localStorage.removeItem('codpro_data'); location.reload(); }
     </script>
